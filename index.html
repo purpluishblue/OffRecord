@@ -199,11 +199,12 @@
   $("owner-name").textContent = name;
   $("prompt").textContent = C.PROMPT || "kirimin aku pesan anonim 👀";
   $("avatar").textContent = name.replace(/^@/, "").trim().charAt(0).toUpperCase() || "?";
-  if (C.AVATAR_URL && /^https:\/\//.test(C.AVATAR_URL)) {
+  const av = String(C.AVATAR_URL || "").trim();
+  if (av && (/^https:\/\//.test(av) || /^[\w\-.\/ ]+\.(png|jpe?g|gif|webp)$/i.test(av))) {
     const img = new Image();
     img.alt = "";
     img.onload = () => { $("avatar").textContent = ""; $("avatar").appendChild(img); };
-    img.src = C.AVATAR_URL;
+    img.src = /^https:/.test(av) ? av : encodeURI(av);
   }
 
   // --- Koneksi database ---
