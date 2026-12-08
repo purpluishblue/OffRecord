@@ -7,7 +7,7 @@ window.CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_8aeccrAlY1nIeccAwaCmmw_9UX9lhTn", // "publishable key" atau "anon public key"
 
   // Tampilan halaman kirim pesan
-  OWNER_NAME: "@王詩涵",
+  OWNER_NAME: "王詩涵",
   PROMPT: "drop your thoughts, anything👀",
   AVATAR_URL: "https://purpluishblue.github.io/bubu dudu.png", // opsional: link foto profil (https://...). Kosongkan = pakai huruf awal
 
