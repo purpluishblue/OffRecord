@@ -9,7 +9,7 @@ window.CONFIG = {
   // Tampilan halaman kirim pesan
   OWNER_NAME: "@王詩涵",
   PROMPT: "drop your thoughts, anything👀",
-  AVATAR_URL: "", // opsional: link foto profil (https://...). Kosongkan = pakai huruf awal
+  AVATAR_URL: "https://purpluishblue.github.io/bubu dudu.png", // opsional: link foto profil (https://...). Kosongkan = pakai huruf awal
 
   // Warna pink latar (boleh diganti)
   COLOR_1: "#ff8fb8",
