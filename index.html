@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirim pesan anonim 💌</title>
+<meta name="description" content="Kirim pesan anonim ke aku">
+<meta name="theme-color" content="#ffd6e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --c1:#ff8fb8; --c2:#ffc4da;
+    --deep:#e0457f; --ink:#5a3448; --muted:#b07a92;
+    --soft:#fff3f8; --line:#ffd0e1;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    font-family:"Fredoka", ui-rounded, system-ui, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,.55) 0 8px, transparent 9px) 0 0/56px 56px,
+      linear-gradient(170deg, #ffe3ee, var(--c2) 45%, var(--c1));
+    background-attachment:fixed;
+    min-height:100vh; min-height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    padding:28px 16px calc(28px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+
+  /* hati & bintang melayang */
+  .floaty { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .floaty span {
+    position:absolute; bottom:-40px; color:#fff; opacity:.75;
+    animation:rise linear infinite; text-shadow:0 2px 6px rgba(224,69,127,.25);
+  }
+  @keyframes rise {
+    0%   { transform:translateY(0) rotate(0deg); opacity:0; }
+    10%  { opacity:.8; }
+    100% { transform:translateY(-110vh) rotate(25deg); opacity:0; }
+  }
+
+  .wrap { position:relative; z-index:1; width:100%; max-width:420px; }
+
+  .mascot { width:128px; height:128px; display:block; margin:0 auto -34px; position:relative; z-index:2;
+    animation:bob 2.6s ease-in-out infinite; filter:drop-shadow(0 8px 10px rgba(224,69,127,.25)); }
+  .mascot svg { width:100%; height:100%; display:block; }
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+
+  .card {
+    background:#fff; border-radius:34px; padding:44px 20px 22px;
+    border:3px solid #fff;
+    box-shadow:0 0 0 3px var(--line), 0 18px 40px rgba(224,69,127,.22);
+  }
+  .who { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:8px; }
+  .avatar { width:30px; height:30px; border-radius:50%; overflow:hidden; background:var(--c1); color:#fff;
+    font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .avatar img { width:100%; height:100%; object-fit:cover; }
+  .name { background:var(--soft); color:var(--deep); font-weight:600; font-size:15px; padding:5px 14px; border-radius:999px; }
+  .prompt { text-align:center; font-size:24px; font-weight:700; line-height:1.25; color:var(--deep);
+    margin:6px 4px 18px; overflow-wrap:anywhere; }
+
+  .field { position:relative; }
+  textarea {
+    display:block; width:100%; min-height:160px; resize:none; outline:0;
+    background:var(--soft); border:2.5px dashed var(--line); border-radius:24px;
+    padding:18px 18px 58px; font:inherit; font-size:18px; color:var(--ink); transition:border-color .2s;
+  }
+  textarea:focus { border-color:var(--c1); border-style:solid; }
+  textarea::placeholder { color:#d4a3b8; }
+  .dice {
+    position:absolute; right:12px; bottom:12px; height:40px; padding:0 14px; border-radius:999px;
+    border:0; background:#fff; color:var(--deep); font:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    box-shadow:0 3px 0 var(--line); transition:transform .15s;
+  }
+  .dice:active { transform:translateY(2px) rotate(-4deg); box-shadow:0 1px 0 var(--line); }
+  .meta { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--muted); padding:10px 6px 0; }
+
+  .send {
+    display:block; width:100%; margin-top:16px; padding:16px; border:0; border-radius:999px;
+    background:linear-gradient(180deg, #ff9cc0, #ff6f9f); color:#fff;
+    font:inherit; font-size:19px; font-weight:700; letter-spacing:.3px; cursor:pointer;
+    box-shadow:0 5px 0 #e0457f, 0 10px 20px rgba(224,69,127,.3);
+    transition:transform .1s, box-shadow .1s, opacity .2s;
+  }
+  .send:active { transform:translateY(4px); box-shadow:0 1px 0 #e0457f, 0 4px 10px rgba(224,69,127,.3); }
+  .send:disabled { opacity:.6; cursor:default; }
+  .err { color:var(--deep); background:var(--soft); border-radius:14px; padding:8px 12px; font-size:14px; text-align:center; margin:14px 0 0; }
+  .err:empty { display:none; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+
+  .done { text-align:center; padding-top:48px; }
+  .done h2 { margin:0 0 6px; font-size:30px; color:var(--deep); }
+  .done p { margin:0 0 4px; color:var(--muted); font-size:16px; }
+  .pop { animation:pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+
+  .note { color:var(--deep); font-size:13.5px; text-align:center; margin:18px 8px 0; font-weight:500; }
+  .demo { background:rgba(255,255,255,.7); color:var(--deep); border-radius:16px; padding:10px 14px; font-size:13px; text-align:center; margin-top:12px; }
+
+  /* maskot: mata senang saat .happy */
+  .mascot .eyes-happy { display:none; }
+  .mascot.happy .eyes-open { display:none; }
+  .mascot.happy .eyes-happy { display:inline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floaty { display:none; }
+    .mascot, .pop { animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="floaty" id="floaty" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="mascot" id="mascot" aria-hidden="true"></div>
+
+  <section id="form-view" class="card">
+    <div class="who">
+      <div class="avatar" id="avatar">?</div>
+      <div class="name" id="owner-name"></div>
+    </div>
+    <div class="prompt" id="prompt"></div>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="msg" class="hp">Pesan</label>
+        <textarea id="msg" maxlength="1000" placeholder="tulis pesan rahasiamu di sini~ 💭"></textarea>
+        <button type="button" class="dice" id="dice">🎲 ide</button>
+      </div>
+      <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="meta"><span>🔒 anonim, namamu nggak dicatat</span><span id="count">0/1000</span></div>
+      <button class="send" id="send" type="submit">Kirim 💌</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="done-view" class="card done" hidden>
+    <h2>Yay, terkirim! 💗</h2>
+    <p>Pesanmu sudah sampai secara anonim.</p>
+    <button class="send" id="again" type="button">Kirim lagi ✨</button>
+  </section>
+
+  <p class="note">tanpa nama, tanpa akun ♡</p>
+  <p class="demo" id="demo" hidden>Mode demo: isi <b>config.js</b> supaya pesan benar-benar tersimpan.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  const C = window.CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+
+  // --- Maskot "Momo" (kelinci mochi, gambar orisinal) ---
+  $("mascot").innerHTML =
+    '<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">' +
+    '<g stroke="#f4a3c0" stroke-width="3">' +
+      '<ellipse cx="50" cy="38" rx="13" ry="30" fill="#fff" transform="rotate(-14 50 38)"/>' +
+      '<ellipse cx="90" cy="38" rx="13" ry="30" fill="#fff" transform="rotate(14 90 38)"/>' +
+    '</g>' +
+    '<ellipse cx="50" cy="42" rx="6" ry="19" fill="#ffc6da" transform="rotate(-14 50 42)"/>' +
+    '<ellipse cx="90" cy="42" rx="6" ry="19" fill="#ffc6da" transform="rotate(14 90 42)"/>' +
+    '<ellipse cx="70" cy="88" rx="50" ry="40" fill="#fff" stroke="#f4a3c0" stroke-width="3"/>' +
+    '<ellipse cx="42" cy="97" rx="9" ry="5.5" fill="#ffb3cd"/>' +
+    '<ellipse cx="98" cy="97" rx="9" ry="5.5" fill="#ffb3cd"/>' +
+    '<g class="eyes-open" fill="#5a3448">' +
+      '<ellipse cx="54" cy="85" rx="5" ry="6.5"/><ellipse cx="86" cy="85" rx="5" ry="6.5"/>' +
+      '<circle cx="55.8" cy="82.3" r="1.9" fill="#fff"/><circle cx="87.8" cy="82.3" r="1.9" fill="#fff"/>' +
+    '</g>' +
+    '<g class="eyes-happy" stroke="#5a3448" stroke-width="3.5" fill="none" stroke-linecap="round">' +
+      '<path d="M48 88 Q54 79 60 88"/><path d="M80 88 Q86 79 92 88"/>' +
+    '</g>' +
+    '<path d="M63 95 Q66.5 99.5 70 95 Q73.5 99.5 77 95" stroke="#5a3448" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M70 136 C50 123 52 107 63 109 C67 109.5 69.5 113 70 116 C70.5 113 73 109.5 77 109 C88 107 90 123 70 136Z" fill="#ff6f9f" stroke="#e0457f" stroke-width="2"/>' +
+    '<ellipse cx="53" cy="118" rx="8" ry="6" fill="#fff" stroke="#f4a3c0" stroke-width="2.5"/>' +
+    '<ellipse cx="87" cy="118" rx="8" ry="6" fill="#fff" stroke="#f4a3c0" stroke-width="2.5"/>' +
+    '</svg>';
+
+  // --- Hati melayang di latar ---
+  const glyphs = ["♥", "♡", "✿", "✦", "♥", "˚", "♡"];
+  const fl = $("floaty");
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span");
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.fontSize = 14 + Math.random() * 22 + "px";
+    s.style.animationDuration = 9 + Math.random() * 10 + "s";
+    s.style.animationDelay = -Math.random() * 18 + "s";
+    fl.appendChild(s);
+  }
+
+  // --- Tampilan dari config ---
+  if (C.COLOR_1) document.documentElement.style.setProperty("--c1", C.COLOR_1);
+  if (C.COLOR_2) document.documentElement.style.setProperty("--c2", C.COLOR_2);
+  const name = C.OWNER_NAME || "@kamu";
+  $("owner-name").textContent = name;
+  $("prompt").textContent = C.PROMPT || "kirimin aku pesan anonim 👀";
+  $("avatar").textContent = name.replace(/^@/, "").trim().charAt(0).toUpperCase() || "?";
+  if (C.AVATAR_URL && /^https:\/\//.test(C.AVATAR_URL)) {
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { $("avatar").textContent = ""; $("avatar").appendChild(img); };
+    img.src = C.AVATAR_URL;
+  }
+
+  // --- Koneksi database ---
+  const configured = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY &&
+    !C.SUPABASE_URL.includes("PROJECT_KAMU") && !C.SUPABASE_ANON_KEY.includes("KEY_KAMU"));
+  let sb = null;
+  if (configured && window.supabase) {
+    sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+  }
+  if (!configured) $("demo").hidden = false;
+
+  // --- Form ---
+  const msg = $("msg"), send = $("send"), err = $("err");
+  const updateCount = () => { $("count").textContent = msg.value.length + "/1000"; };
+  msg.addEventListener("input", () => { updateCount(); err.textContent = ""; });
+
+  const ideas = [
+    "jujur, first impression kamu ke aku apa?",
+    "satu hal yang bikin kamu gemes sama aku 🥺",
+    "lagu yang ngingetin kamu ke aku?",
+    "kalau aku jadi makanan, aku jadi apa? 🍡",
+    "rahasia kecil yang belum pernah kamu bilang ke aku...",
+    "kamu pengen kita ngapain bareng?",
+    "nilai aku dari 1-10 😳",
+    "hal paling lucu yang pernah aku lakuin?",
+    "aku kelihatan kayak orang yang suka...",
+    "pesan semangat buat aku hari ini ✨"
+  ];
+  let lastIdea = -1;
+  $("dice").addEventListener("click", () => {
+    let i;
+    do { i = Math.floor(Math.random() * ideas.length); } while (i === lastIdea && ideas.length > 1);
+    lastIdea = i;
+    msg.value = ideas[i];
+    updateCount();
+    msg.focus();
+  });
+
+  const COOLDOWN_MS = 15000;
+  const getLast = () => { try { return +localStorage.getItem("ngl_last") || 0; } catch (e) { return 0; } };
+  const setLast = () => { try { localStorage.setItem("ngl_last", String(Date.now())); } catch (e) {} };
+
+  function showDone() {
+    $("form-view").hidden = true;
+    $("done-view").hidden = false;
+    $("done-view").classList.remove("pop"); void $("done-view").offsetWidth; $("done-view").classList.add("pop");
+    $("mascot").classList.add("happy");
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const content = msg.value.trim();
+    if (!content) { err.textContent = "Tulis pesannya dulu yaa 🥺"; msg.focus(); return; }
+
+    // Jebakan bot: kolom tersembunyi ini hanya diisi bot
+    if ($("hp").value) { showDone(); return; }
+
+    const wait = COOLDOWN_MS - (Date.now() - getLast());
+    if (wait > 0) { err.textContent = "Sabar yaa, tunggu " + Math.ceil(wait / 1000) + " detik lagi ⏳"; return; }
+
+    if (!sb) {
+      if (configured) { err.textContent = "Gagal tersambung. Cek internet lalu muat ulang halaman."; return; }
+      showDone(); // mode demo
+      return;
+    }
+
+    send.disabled = true;
+    send.textContent = "Mengirim... 💨";
+    try {
+      const { error } = await sb.from("messages").insert({ content });
+      if (error) throw error;
+      setLast();
+      showDone();
+    } catch (ex) {
+      console.error(ex);
+      err.textContent = "Yah, pesannya gagal terkirim. Coba lagi sebentar lagi ya 🙏";
+    } finally {
+      send.disabled = false;
+      send.textContent = "Kirim 💌";
+    }
+  });
+
+  $("again").addEventListener("click", () => {
+    msg.value = "";
+    updateCount();
+    $("done-view").hidden = true;
+    $("form-view").hidden = false;
+    $("mascot").classList.remove("happy");
+    msg.focus();
+  });
+})();
+</script>
+</body>
+</html>
